@@ -1,7 +1,5 @@
-# Dataset images (large binary files — download via Kaggle)
-datasets/chest_xray/
-datasets/archive.zip
-datasets/*.zip
+# Dataset (large files — download via Kaggle)
+datasets/
 
 # Python
 __pycache__/

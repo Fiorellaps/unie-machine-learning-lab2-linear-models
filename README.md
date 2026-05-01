@@ -2,37 +2,58 @@
 
 # Máster en Inteligencia Artificial y Deep Learning
 
-## Machine Learning — Neural Networks: Perceptron & CNN
+## Practical Lab 2: Bayesian vs Classical Linear Regression
 
-Asignatura Machine Learning del Máster en IA y Deep Learning de UNIE. Practical Lab: Introduction to Neural Networks with PyTorch.
+Asignatura Machine Learning del Máster en IA y Deep Learning de UNIE. Practical Lab 2: Comparison of Classical (OLS) and Bayesian Ridge Regression applied to a Manufacturing Quality dataset.
 
 ---
 
 ## Summary
 
-Two end-to-end notebooks covering the fundamentals of neural networks using PyTorch — from the single perceptron to convolutional networks applied to medical image classification.
+An end-to-end notebook comparing two linear regression paradigms — Ordinary Least Squares (OLS) and Bayesian Ridge Regression — applied to simulated manufacturing process data to predict a continuous quality rating.
 
-### Lab 1 — Perceptron & MLP (`introduction_perceptron.ipynb`)
+### Lab — Bayesian vs Classical Regression (`introduction_bayesian_vs_classical.ipynb`)
 
-Introduction to PyTorch tensors and the perceptron model, applied to binary classification on the synthetic `make_moons` dataset.
+- **Data ingestion & structural analysis** — load manufacturing CSV, inspect shape and descriptive statistics
+- **Exploratory Data Analysis** — bivariate scatter plots, correlation matrix
+- **Preprocessing** — feature selection, train/test split (80/20), `StandardScaler` (fit on train only)
+- **OLS (Classical)** — `LinearRegression` from scikit-learn; point estimates per coefficient, no regularisation
+- **Bayesian Ridge** — `BayesianRidge` from scikit-learn; full posterior distribution over coefficients, automatic regularisation via evidence maximisation
+- **Evaluation** — R² and RMSE on held-out test set for both models
+- **Coefficient comparison** — grouped bar chart with Bayesian posterior standard deviations as error bars
+- **Fitted vs Actual** — visual quality check for both models
+- **Interpretation** — when and why Bayesian Ridge adds value over OLS
 
-- PyTorch tensor fundamentals: creation, operations, autograd, NumPy interop
-- Perceptron theory: weights, biases, activation functions (Sigmoid, ReLU, Tanh, Step)
-- Single-layer perceptron (`nn.Module`) with SGD
-- Multi-layer perceptron (MLP) with ReLU hidden layers and Adam optimizer
-- Decision boundary visualisation showing linear vs non-linear separation
+---
 
-### Lab 2 — Convolutional Neural Networks (`introduction_cnn.ipynb`)
+## Dataset
 
-CNN theory and practice applied to the [Chest X-Ray Pneumonia dataset](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) (5,863 images, binary classification).
+| Field | Detail |
+|-------|--------|
+| Name | Manufacturing Quality |
+| Source | [Kaggle — Manufacturing Data for Polynomial Regression](https://www.kaggle.com/datasets/rukenmissonnier/manufacturing-data-for-polynomial-regression) |
+| Locally under | `../datasets/manufacturing.csv` |
+| License | MIT License |
+| Rows | 3,957 |
+| Features | `temperature`, `pressure`, `temp_x_pressure`, `fusion_metric`, `transformation_metric` |
+| Target | `quality` (continuous, range 1–100) |
 
-- CNN theory: convolution, pooling, feature maps, BatchNorm, Dropout
-- Exploratory data analysis and pixel intensity distributions
-- Data augmentation and `WeightedRandomSampler` for class imbalance
-- Custom 3-block CNN trained from scratch
-- Transfer learning with fine-tuned ResNet-18
-- Evaluation: accuracy, classification report, confusion matrix, ROC-AUC
-- Interpretability: misclassified images, first-layer filters, feature map hooks
+> The dataset contains simulated manufacturing process measurements. It is synthetic — no privacy concerns apply.
+
+---
+
+## Theoretical Background
+
+| Aspect | Classical (OLS) | Bayesian Ridge |
+|--------|----------------|----------------|
+| Coefficients | Point estimates | Distributions (mean + uncertainty) |
+| Regularisation | None | Automatic (Gaussian prior on coefficients) |
+| Overfitting control | Manual (Ridge/Lasso) | Built-in via prior |
+| Inference | p-values, confidence intervals | Posterior distribution |
+
+**OLS** minimises the residual sum of squares: $\hat{\beta} = (X^TX)^{-1}X^Ty$.
+
+**Bayesian Ridge** places a Gaussian prior on coefficients ($\beta \sim \mathcal{N}(0, \lambda^{-1}I)$) and estimates precision hyperparameters $\alpha$ (noise) and $\lambda$ (coefficients) from the data via evidence maximisation — no manual tuning required.
 
 ---
 
@@ -40,19 +61,9 @@ CNN theory and practice applied to the [Chest X-Ray Pneumonia dataset](https://w
 
 ```
 datasets/
-└── chest_xray/          # Chest X-Ray dataset (CC BY 4.0) — download from Kaggle
-    ├── train/
-    │   ├── NORMAL/
-    │   └── PNEUMONIA/
-    ├── val/
-    │   ├── NORMAL/
-    │   └── PNEUMONIA/
-    └── test/
-        ├── NORMAL/
-        └── PNEUMONIA/
+└── manufacturing.csv       # Manufacturing Quality dataset — download from Kaggle
 src/
-├── introduction_perceptron.ipynb
-└── introduction_cnn.ipynb
+└── introduction_bayesian_vs_classical.ipynb
 ```
 
 ## Quick Start
@@ -66,11 +77,10 @@ venv\Scripts\activate         # Windows
 # Install dependencies
 pip install -r requirements.txt
 
-# Download dataset (requires Kaggle API)
-kaggle datasets download -d paultimothymooney/chest-xray-pneumonia -p datasets/
-unzip datasets/chest-xray-pneumonia.zip -d datasets/chest_xray/
+# Download dataset from Kaggle and place it at:
+# datasets/manufacturing.csv
 
-# Run notebooks
+# Run notebook
 jupyter notebook src/
 ```
 
@@ -78,12 +88,11 @@ jupyter notebook src/
 
 ## Disclaimer
 
-Provided as is, for academic use only.
+Provided as is, for academic use only. All analyses are associational and observational — no causal claims are made.
 
 ## Copyright and License
 
 - Notebooks: [MIT License](LICENSE)
-- Chest X-Ray data: [CC BY 4.0](https://www.kaggle.com/datasets/paultimothymooney/chest-xray-pneumonia) — Kermany et al., Cell 2018
-- make_moons data: BSD 3-Clause (scikit-learn)
+- Manufacturing dataset: [MIT License](https://www.kaggle.com/datasets/rukenmissonnier/manufacturing-data-for-polynomial-regression) — Rukenmissonnier, Kaggle
 
 Developed and tested on Python ≥ 3.10. Dependencies: see `requirements.txt`.
